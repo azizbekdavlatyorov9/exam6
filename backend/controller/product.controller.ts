@@ -31,37 +31,42 @@ export const getAllProducts = async (
   }
 };
 
-export const getOneProduct = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const getOneProduct = async (req: Request, res: Response) => {
   try {
-    const id = Number(req.params.id);
+    const { id } = req.params;
 
-    const foundedProduct = await Product.findByPk(id, {
+    const product = await Product.findByPk(id, {
       include: [
         {
           model: Category,
-          as: "category",
+          attributes: ["id", "title"],
         },
       ],
     });
 
-    if (!foundedProduct) {
+    if (!product) {
       return res.status(404).json({
-        message: "Product Not Found",
+        message: "Product not found",
       });
     }
 
-    res.status(200).json(foundedProduct);
+    const relatedProducts = await Product.findAll({
+      where: {
+        categoryId: product.getDataValue("categoryId"),
+      },
+      limit: 4,
+    });
+
+    res.status(200).json({
+      product,
+      relatedProducts,
+    });
   } catch (error: any) {
     res.status(500).json({
       message: error.message,
     });
   }
 };
-
 export const addProduct = async (
   req: Request,
   res: Response,

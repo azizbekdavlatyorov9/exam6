@@ -4,7 +4,7 @@ import type { TokenPayload } from "../utils/token.generator.ts";
 
 export const authorization = (req:Request, res:Response, next:NextFunction):void => {
   try{
-    const token = req.cookies?.access_token;
+    const token = req.cookies?.accessToken;
 
      if (!token) {
       res.status(401).json({
